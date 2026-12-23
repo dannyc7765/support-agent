@@ -98,8 +98,8 @@ flaws that the automatic grading missed. They still count as right in the tables
 - **T-099** says the files are in Germany, while the article only says Frankfurt.
 - **T-044** quotes the monthly Business price to a customer on annual billing without mentioning the annual discount.
 - **T-076** says "If yours is a Business workspace" about hourly backups. The customer is on Team, but the agent did
-  not look up the account, so the reply does not say that they would need to upgrade. The repository owner found this
-  one.
+  not look up the account, so the reply does not say that they would need to upgrade. This was found in a
+  separate review with Claude.
 
 ### Reproduce the numbers
 
