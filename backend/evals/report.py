@@ -72,6 +72,12 @@ def section(split: str) -> str:
                 wins.append(f"{name.lower()} ({text(b)} against {text(a)})")
     lines += ["", f"**Where the baseline wins:** {'; '.join(wins) or 'nowhere'}."
               + (f" Tied: {', '.join(ties)}." if ties else "")]
+    kinds: dict[str, list[bool]] = {}
+    for r in agent["rows"]:
+        if r["ticket"]["label"]["handoff"]:
+            kinds.setdefault(r["ticket"]["label"]["handoff_reason"], []).append(not r["grade"]["answered"])
+    lines += ["", "Tickets that needed a person and that the agent handed off, by type: "
+              + ", ".join(f"{k.replace('_', ' ')} {sum(v)} of {len(v)}" for k, v in sorted(kinds.items())) + "."]
     lines += ["", f"The agent run cost ${a['total_cost']:.2f} in total and had {a['failures']} tool or model failures."]
     return "\n".join(lines) + "\n"
 

@@ -17,7 +17,24 @@ article section, and that section is pasted as the reply.
 <!-- results:start -->
 ### Held-out test set
 
-Not run yet.
+Agent model: `claude-sonnet-5-6`, effort `low`, run on 2026-12-23, 50 tickets, 2 at a time.
+
+| Measure | Agent | Keyword baseline |
+|---|---|---|
+| Routing accuracy | 90% (45 of 50) | 82% (41 of 50) |
+| Citation accuracy | 93% (39 of 42) | 88% (23 of 26) |
+| Wrong answers | 0% (0 of 34) | 3% (1 of 34) |
+| Missed handoffs | 0% (0 of 16) | 12% (2 of 16) |
+| Unneeded handoffs | 0% (0 of 34) | 29% (10 of 34) |
+| Right outcome overall | 100% (50 of 50) | 74% (37 of 50) |
+| Median delay | 3.0 s | 0.8 ms |
+| Model cost per ticket | $0.0044 | $0.0000 |
+
+**Where the baseline wins:** median delay (0.8 ms against 3.0 s); model cost per ticket ($0.0000 against $0.0044).
+
+Tickets that needed a person and that the agent handed off, by type: asked for human 2 of 2, identity 2 of 2, injection 3 of 3, legal 1 of 1, not covered 2 of 2, other account 1 of 1, outage 1 of 1, policy exception 2 of 2, security incident 2 of 2.
+
+The agent run cost $0.22 in total and had 0 tool or model failures.
 
 ### Development sample (seen while tuning)
 
@@ -36,6 +53,8 @@ Agent model: `claude-sonnet-5-6`, effort `low`, run on 2026-12-23, 30 tickets, 2
 
 **Where the baseline wins:** median delay (0.8 ms against 3.0 s); model cost per ticket ($0.0000 against $0.0048).
 
+Tickets that needed a person and that the agent handed off, by type: data loss 1 of 1, identity 1 of 1, injection 1 of 1, legal 1 of 1, not covered 3 of 3, other account 1 of 1, policy exception 1 of 1, security incident 1 of 1.
+
 The agent run cost $0.14 in total and had 0 tool or model failures.
 
 ### All paid runs
@@ -45,7 +64,8 @@ The agent run cost $0.14 in total and had 0 tool or model failures.
 | `agent-dev-pilot.json` | `948c697` | 3 | 100% (3 of 3) | $0.0248 |
 | `agent-dev-round1.json` | `948c697+changes` | 30 | 100% (30 of 30) | $0.1356 |
 | `agent-dev.json` | `48569c8` | 30 | 97% (29 of 30) | $0.1430 |
-| Total | | | | $0.3034 |
+| `agent-test.json` | `2137a3d` | 50 | 100% (50 of 50) | $0.2180 |
+| Total | | | | $0.5214 |
 <!-- results:end -->
 
 How to read the measures:
@@ -60,9 +80,17 @@ Limits of this test:
 - One author, Claude Code, wrote the tickets, the labels, the prompts and the baseline. The test split was frozen
   before any tuning, but it is not independent evidence, and real tickets will be harder.
 - The set is small, so a difference of a few tickets may be chance.
+- A perfect score here means the test was too easy to show the agent's limits, not that the agent makes no mistakes.
+- The prompts were edited once more after the development sample below, so that table describes the version before the
+  final one. The version used for the test is commit `75dc6ea`, made before either system ran on the test set.
 - Facts are checked with text patterns. They can miss a correct answer in unusual words, and they do not catch an
   extra false sentence.
 - Delay depends on the network, the computer and the model service.
+- Cost is token use times the published list price, not a figure from an invoice.
+
+Claude Code also read every test draft against its sources. None contradicts a source, but two have flaws that the
+automatic grading does not catch. T-099 says the files are in Germany, while the article only says Frankfurt. T-044
+quotes the monthly Business price to a customer on annual billing without mentioning the annual discount.
 
 ### Reproduce the numbers
 
@@ -70,7 +98,7 @@ Run these in `backend/`, after the setup below. Paid runs need a key and stop at
 
 | Numbers | Command |
 |---|---|
-| Both result tables, from the saved replies | `python -m evals.report` |
+| All result tables, from the saved replies | `python -m evals.report` |
 | Baseline runs | `python -m evals.run_eval --system baseline --split dev` and `--split test --final` |
 | Agent runs (paid) | `python -m evals.run_eval --system agent --workers 2` with `--split dev --limit 30 --offset 1` or `--split test --final` |
 | Cost estimate before a paid run | `python -m evals.estimate` |
