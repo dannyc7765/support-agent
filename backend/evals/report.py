@@ -76,8 +76,24 @@ def section(split: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+def paid_runs() -> str:
+    """Every saved agent run, so that no attempt is left out."""
+    lines = ["### All paid runs", "", "| Saved run | Commit | Tickets | Right outcome | Cost |",
+             "|---|---|---|---|---|"]
+    total = 0.0
+    runs = [json.loads(p.read_text(encoding="utf-8")) | {"file": p.name} for p in RESULTS.glob("agent-*.json")]
+    for r in sorted(runs, key=lambda r: (r["meta"]["split"] == "test", "limit" in r["meta"], len(r["rows"]))):
+        for row in r["rows"]:
+            row["grade"] = grade(row["ticket"], row["outcome"])
+        s = summarize(r["rows"])
+        total += s["total_cost"]
+        lines.append(f"| `{r['file']}` | `{r['meta']['commit']}` | {s['tickets']} | "
+                     f"{share(s['right_outcome'], s['tickets'])} | ${s['total_cost']:.4f} |")
+    return "\n".join([*lines, f"| Total | | | | ${total:.4f} |"]) + "\n"
+
+
 def main() -> None:
-    text = f"{START}\n{section('test')}\n{section('dev')}{END}"
+    text = f"{START}\n{section('test')}\n{section('dev')}\n{paid_runs()}{END}"
     readme = ROOT / "README.md"
     if "--write" not in sys.argv and "--check" not in sys.argv:
         print(text)

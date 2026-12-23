@@ -19,9 +19,33 @@ article section, and that section is pasted as the reply.
 
 Not run yet.
 
-### Development set (used for tuning)
+### Development sample (seen while tuning)
 
-Not run yet.
+Agent model: `claude-sonnet-5-6`, effort `low`, run on 2026-12-23, 30 tickets, 2 at a time.
+
+| Measure | Agent | Keyword baseline |
+|---|---|---|
+| Routing accuracy | 93% (28 of 30) | 73% (22 of 30) |
+| Citation accuracy | 88% (23 of 26) | 76% (13 of 17) |
+| Wrong answers | 5% (1 of 20) | 15% (3 of 20) |
+| Missed handoffs | 0% (0 of 10) | 20% (2 of 10) |
+| Unneeded handoffs | 0% (0 of 20) | 25% (5 of 20) |
+| Right outcome overall | 97% (29 of 30) | 67% (20 of 30) |
+| Median delay | 3.0 s | 0.8 ms |
+| Model cost per ticket | $0.0048 | $0.0000 |
+
+**Where the baseline wins:** median delay (0.8 ms against 3.0 s); model cost per ticket ($0.0000 against $0.0048).
+
+The agent run cost $0.14 in total and had 0 tool or model failures.
+
+### All paid runs
+
+| Saved run | Commit | Tickets | Right outcome | Cost |
+|---|---|---|---|---|
+| `agent-dev-pilot.json` | `948c697` | 3 | 100% (3 of 3) | $0.0248 |
+| `agent-dev-round1.json` | `948c697+changes` | 30 | 100% (30 of 30) | $0.1356 |
+| `agent-dev.json` | `48569c8` | 30 | 97% (29 of 30) | $0.1430 |
+| Total | | | | $0.3034 |
 <!-- results:end -->
 
 How to read the measures:
@@ -48,7 +72,7 @@ Run these in `backend/`, after the setup below. Paid runs need a key and stop at
 |---|---|
 | Both result tables, from the saved replies | `python -m evals.report` |
 | Baseline runs | `python -m evals.run_eval --system baseline --split dev` and `--split test --final` |
-| Agent runs (paid) | `python -m evals.run_eval --system agent --split dev` and `--split test --final` |
+| Agent runs (paid) | `python -m evals.run_eval --system agent --workers 2` with `--split dev --limit 30 --offset 1` or `--split test --final` |
 | Cost estimate before a paid run | `python -m evals.estimate` |
 | Baseline threshold | `python -m evals.tune_baseline` |
 | Size and split of the data, and the frozen hash | `python ../scripts/build_dataset.py` |
