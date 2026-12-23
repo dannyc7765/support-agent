@@ -11,7 +11,7 @@ unsure, it hands the ticket to a person. No reply is sent and no account is chan
 > **All data is synthetic.** The company, customers, accounts, invoices, articles and tickets are invented.
 > "Sending" writes to a table; no email leaves the app.
 >
-> **Built with Claude Code.** Claude Code wrote the code, the data and the labels, directed by the repository owner.
+> Built with Claude Code under my direction.
 
 ## Results
 
