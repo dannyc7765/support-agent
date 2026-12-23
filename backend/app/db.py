@@ -17,15 +17,28 @@ class ToolFailure(Exception):
     pass
 
 
+def create_reader_role(conn: psycopg.Connection, name: str, password: str) -> None:
+    """Create the read-only login unless it exists.
+
+    Roles belong to the whole server but advisory locks only to one database, so a set-up in another
+    database can create the role first. That is fine: the role is then there, with its settings.
+    """
+    if conn.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (name,)).fetchone():
+        return
+    try:
+        with conn.transaction():
+            conn.execute(sql.SQL("CREATE ROLE {} LOGIN PASSWORD {}").format(sql.Identifier(name), password))
+            conn.execute(sql.SQL("ALTER ROLE {} SET default_transaction_read_only = on").format(sql.Identifier(name)))
+    except (psycopg.errors.UniqueViolation, psycopg.errors.DuplicateObject):
+        pass
+
+
 def init_db(settings: Settings, seed_tickets: bool = True) -> None:
     schema = (settings.data_dir.parent / "backend/app/schema.sql").read_text(encoding="utf-8")
     data = json.loads((settings.data_dir / "accounts.json").read_text(encoding="utf-8"))
     with psycopg.connect(settings.database_url) as conn:
-        # Roles are shared by the whole server, so this lock also covers parallel test databases.
-        conn.execute("SELECT pg_advisory_xact_lock(7301)")
-        if not conn.execute("SELECT 1 FROM pg_roles WHERE rolname = 'agent_ro'").fetchone():
-            conn.execute(sql.SQL("CREATE ROLE agent_ro LOGIN PASSWORD {}").format(settings.agent_db_password))
-            conn.execute("ALTER ROLE agent_ro SET default_transaction_read_only = on")
+        conn.execute("SELECT pg_advisory_xact_lock(7301)")  # one set-up at a time in this database
+        create_reader_role(conn, "agent_ro", settings.agent_db_password)
         conn.execute(schema)
         with conn.cursor() as cur:
             for table, rows in (("accounts", data["accounts"]), ("invoices", data["invoices"])):

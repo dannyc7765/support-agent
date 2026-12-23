@@ -1,7 +1,10 @@
 """The database itself blocks other customers' rows and all writes, whatever the agent code does."""
+import time
+from concurrent.futures import ThreadPoolExecutor
+
 import psycopg
 import pytest
-from app.db import AccountReader, ToolFailure, ToolTimeout
+from app.db import AccountReader, ToolFailure, ToolTimeout, create_reader_role
 
 
 @pytest.fixture
@@ -68,3 +71,26 @@ def test_database_down_is_a_tool_failure(db):
 def test_outbox_needs_an_approval(db):
     with psycopg.connect(db.database_url) as c, pytest.raises(psycopg.errors.NotNullViolation):
         c.execute("INSERT INTO outbox (ticket_id, body) VALUES (1, 'hi')")
+
+
+def test_two_databases_can_create_the_reader_role_at_the_same_time(db, worker_id):
+    """Both see that the role is missing, then one waits for the other and must accept its role."""
+    name = f"race_{worker_id}"
+    other = psycopg.conninfo.make_conninfo(db.database_url, dbname="postgres")
+    with psycopg.connect(db.database_url, autocommit=True) as admin, ThreadPoolExecutor(1) as pool:
+        admin.execute(f"DROP ROLE IF EXISTS {name}")
+        try:
+            with psycopg.connect(db.database_url) as first, psycopg.connect(other) as second:
+                create_reader_role(first, name, "x")  # not committed yet
+                waiting = pool.submit(create_reader_role, second, name, "x")
+                pid, deadline = second.info.backend_pid, time.monotonic() + 10
+                while not admin.execute("SELECT cardinality(pg_blocking_pids(%s))", (pid,)).fetchone()[0]:
+                    assert time.monotonic() < deadline and not waiting.done(), "the second set-up never waited"
+                    time.sleep(0.02)
+                first.commit()
+                waiting.result(timeout=10)
+                second.execute("SELECT 1")  # its transaction is still usable
+            row = admin.execute("SELECT rolconfig FROM pg_roles WHERE rolname = %s", (name,)).fetchone()
+            assert row == (["default_transaction_read_only=on"],)
+        finally:
+            admin.execute(f"DROP ROLE IF EXISTS {name}")
