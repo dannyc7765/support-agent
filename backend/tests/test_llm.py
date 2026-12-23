@@ -51,11 +51,11 @@ def test_timeout_is_booked_at_the_worst_case(llm, monkeypatch):
 
 
 def test_spend_cap_stops_the_call_before_it_is_made(llm, monkeypatch):
-    llm.ledger.path.write_text(json.dumps({"cost_usd": 4.95}) + "\n")
+    llm.ledger.path.write_text(json.dumps({"cost_usd": 2.45}) + "\n")
     respond(llm, monkeypatch, error=AssertionError("must not be called"))
     with pytest.raises(BudgetExceeded):
         llm.complete("draft", "s", "u", {})
-    assert llm.ledger.spent() == 4.95
+    assert llm.ledger.spent() == 2.45
 
 
 def test_reservations_count_toward_the_cap(tmp_path):
@@ -70,3 +70,9 @@ def test_missing_key_and_unpriced_model_are_refused(tmp_path):
         AnthropicLLM(Settings(_env_file=None, anthropic_api_key=""))
     with pytest.raises(KeyError):
         AnthropicLLM(Settings(_env_file=None, anthropic_api_key="x", anthropic_model="unknown"))
+
+
+def test_settings_cannot_raise_the_hard_stop():
+    assert Settings(_env_file=None).spend_cap_usd == 2.50
+    with pytest.raises(ValueError):
+        Settings(_env_file=None, spend_cap_usd=2.51)

@@ -90,7 +90,7 @@ The monitoring page shows every run and step with its input, output, delay, toke
 | Prompt injection in a ticket | Ticket text is passed as JSON data. The model and a pattern check both flag manipulation, and flagged tickets go to a person. |
 | Invented sources, links or claims | Fixed rules check each draft. A bad draft is rewritten once, then handed off. |
 | Tool failure or timeout | Each step has a time limit. A failure is recorded and the ticket goes to a person. |
-| Runaway cost | Every paid call is logged and refused if it could pass the cap in `.env`. |
+| Runaway cost | Every paid call is logged and refused if it could take the total past $2.50. `.env` can lower that limit but not raise it. |
 
 Tests for these cases are in [backend/tests](backend/tests). They use scripted models, so they show that the
 safeguards work when the model fails, not how often a real model is fooled.

@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -13,9 +13,10 @@ class Settings(BaseSettings):
 
     llm_provider: Literal["fake", "anthropic"] = "fake"
     anthropic_api_key: SecretStr = SecretStr("")
-    anthropic_model: str = "claude-opus-5-6"
+    anthropic_model: str = "claude-sonnet-5-6"
     anthropic_effort: Literal["low", "medium", "high"] = "low"
-    spend_cap_usd: float = 5.00
+    # Hard stop for all paid calls added together. .env can lower it but not raise it.
+    spend_cap_usd: float = Field(2.50, ge=0, le=2.50)
     spend_ledger: Path = ROOT / "var" / "spend_ledger.jsonl"
 
     # Local development passwords only. The compose file binds the database to 127.0.0.1.
