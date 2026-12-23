@@ -1,5 +1,9 @@
 # Support-ticket agent with monitoring
 
+![Ticket page: a customer message, the drafted reply with its source, an unticked box for the account change, and the approve and reject buttons](docs/ticket.png)
+
+*The ticket page, waiting for a reviewer. Demo with the fake model and synthetic data.*
+
 An AI agent that reads support tickets for **Brindlecove, a fictional cloud backup company**. It sorts each ticket,
 searches a knowledge base, looks up the sender's account with read-only SQL and drafts a reply with sources. If it is
 unsure, it hands the ticket to a person. No reply is sent and no account is changed until a person approves it.
@@ -88,9 +92,14 @@ Limits of this test:
 - Delay depends on the network, the computer and the model service.
 - Cost is token use times the published list price, not a figure from an invoice.
 
-Claude Code also read every test draft against its sources. None contradicts a source, but two have flaws that the
-automatic grading does not catch. T-099 says the files are in Germany, while the article only says Frankfurt. T-044
-quotes the monthly Business price to a customer on annual billing without mentioning the annual discount.
+Claude Code also read every test draft against its sources. None contradicts a source, but at least three have
+flaws that the automatic grading missed. They still count as right in the tables:
+
+- **T-099** says the files are in Germany, while the article only says Frankfurt.
+- **T-044** quotes the monthly Business price to a customer on annual billing without mentioning the annual discount.
+- **T-076** says "If yours is a Business workspace" about hourly backups. The customer is on Team, but the agent did
+  not look up the account, so the reply does not say that they would need to upgrade. The repository owner found this
+  one.
 
 ### Reproduce the numbers
 
@@ -132,6 +141,10 @@ flowchart LR
 | Ticket and monitoring pages | React, TypeScript | [frontend/src](frontend/src) |
 
 The monitoring page shows every run and step with its input, output, delay, tokens, cost and any failure.
+
+![Monitoring page: totals, the steps of one run, and delay, calls, failures and cost by step](docs/monitoring.png)
+
+*The monitoring page. Demo with the fake model and synthetic data, so its delays and costs are not test results.*
 
 ### Safety
 
@@ -181,3 +194,7 @@ cd frontend && npm ci && npx playwright install chromium && npm run test:e2e
 
 There is no login, so the app listens on 127.0.0.1 only and the ticket form lets you choose which customer you are.
 A real product would take the customer from its own sign-in and record reviewers from staff accounts.
+
+## License
+
+[MIT](LICENSE), copyright 2026 Daniel Chen.
