@@ -1,0 +1,131 @@
+# Support-ticket agent with monitoring
+
+An AI agent that reads support tickets for **Brindlecove, a fictional cloud backup company**. It sorts each ticket,
+searches a knowledge base, looks up the sender's account with read-only SQL and drafts a reply with sources. If it is
+unsure, it hands the ticket to a person. No reply is sent and no account is changed until a person approves it.
+
+> **All data is synthetic.** The company, customers, accounts, invoices, articles and tickets are invented.
+> "Sending" writes to a table; no email leaves the app.
+>
+> **Built with Claude Code.** Claude Code wrote the code, the data and the labels, directed by the repository owner.
+
+## Results
+
+The agent is compared with a simple keyword system: word lists choose the queue and the handoffs, BM25 search finds an
+article section, and that section is pasted as the reply.
+
+<!-- results:start -->
+### Held-out test set
+
+Not run yet.
+
+### Development set (used for tuning)
+
+Not run yet.
+<!-- results:end -->
+
+How to read the measures:
+
+- **Wrong answer:** the ticket could be answered, a reply was drafted, and it lacks a fact listed in the label.
+- **Missed handoff:** the ticket needed a person, but a reply was drafted. A reviewer would still see it.
+- **Citation accuracy:** cited sources that the label accepts, out of all cited sources.
+- **Right outcome:** no wrong answer, missed handoff or unneeded handoff.
+
+Limits of this test:
+
+- One author, Claude Code, wrote the tickets, the labels, the prompts and the baseline. The test split was frozen
+  before any tuning, but it is not independent evidence, and real tickets will be harder.
+- The set is small, so a difference of a few tickets may be chance.
+- Facts are checked with text patterns. They can miss a correct answer in unusual words, and they do not catch an
+  extra false sentence.
+- Delay depends on the network, the computer and the model service.
+
+### Reproduce the numbers
+
+Run these in `backend/`, after the setup below. Paid runs need a key and stop at the spend cap.
+
+| Numbers | Command |
+|---|---|
+| Both result tables, from the saved replies | `python -m evals.report` |
+| Baseline runs | `python -m evals.run_eval --system baseline --split dev` and `--split test --final` |
+| Agent runs (paid) | `python -m evals.run_eval --system agent --split dev` and `--split test --final` |
+| Cost estimate before a paid run | `python -m evals.estimate` |
+| Baseline threshold | `python -m evals.tune_baseline` |
+| Size and split of the data, and the frozen hash | `python ../scripts/build_dataset.py` |
+
+The test split runs once per system: the script refuses when a result file exists. Every saved reply is in
+[backend/evals/results](backend/evals/results), and CI fails if the tables above differ from those files.
+
+## How it works
+
+```mermaid
+flowchart LR
+  T[Ticket] --> C[Classify<br/>model]
+  C --> K[Search articles<br/>ChromaDB]
+  K --> A[Look up account<br/>read-only SQL]
+  A --> D[Draft with sources<br/>model]
+  D --> X[Check draft<br/>fixed rules]
+  X -->|problem, once| D
+  X --> R[Reviewer approves,<br/>edits or rejects]
+  R -->|approved| S[Send and change account]
+  C & K & A & D & X -->|unsure, risky or failed| H[Person]
+```
+
+| Part | Technology | Where |
+|---|---|---|
+| Agent graph, prompts and draft checks | LangGraph, Claude API | [agent.py](backend/app/agent.py) |
+| Article search | ChromaDB with a local embedding model | [kb.py](backend/app/kb.py) |
+| Tickets, traces, approvals | PostgreSQL | [schema.sql](backend/app/schema.sql) |
+| API and approval workflow | FastAPI | [main.py](backend/app/main.py), [service.py](backend/app/service.py) |
+| Ticket and monitoring pages | React, TypeScript | [frontend/src](frontend/src) |
+
+The monitoring page shows every run and step with its input, output, delay, tokens, cost and any failure.
+
+### Safety
+
+| Risk | What stops it |
+|---|---|
+| Sending or changing something without approval | The agent only receives a model, a search function and a read-only reader. Database rows for sent replies and account changes require an approval row. |
+| Seeing another customer's data | The account comes from the session, never from the ticket or the model. The agent's database login has row-level security and can read only that account. |
+| Prompt injection in a ticket | Ticket text is passed as JSON data. The model and a pattern check both flag manipulation, and flagged tickets go to a person. |
+| Invented sources, links or claims | Fixed rules check each draft. A bad draft is rewritten once, then handed off. |
+| Tool failure or timeout | Each step has a time limit. A failure is recorded and the ticket goes to a person. |
+| Runaway cost | Every paid call is logged and refused if it could pass the cap in `.env`. |
+
+Tests for these cases are in [backend/tests](backend/tests). They use scripted models, so they show that the
+safeguards work when the model fails, not how often a real model is fooled.
+
+## Run it
+
+You need Docker. The default is a fake model: no key and no cost.
+
+```bash
+docker compose up --build --wait
+```
+
+Open <http://127.0.0.1:18080>. To use a real model, copy `.env.example` to `.env`, set `LLM_PROVIDER=anthropic` and
+`ANTHROPIC_API_KEY`, and run the command again. Git ignores `.env`. Run either the app or an eval with a paid model,
+not both at once, because each process checks the spend cap on its own.
+
+### Tests
+
+```bash
+docker compose up -d db
+python -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r backend/requirements-dev.txt
+cd backend && ruff check . && python -m pytest
+```
+
+Browser tests need a fresh database (`docker compose down -v` deletes the demo data) and the fake model:
+
+```bash
+docker compose up --build --wait
+cd frontend && npm ci && npx playwright install chromium && npm run test:e2e
+```
+
+[CI](.github/workflows/ci.yml) runs all of this with the fake model and has no API key.
+
+## Not included
+
+There is no login, so the app listens on 127.0.0.1 only and the ticket form lets you choose which customer you are.
+A real product would take the customer from its own sign-in and record reviewers from staff accounts.

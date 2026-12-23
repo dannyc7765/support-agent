@@ -77,6 +77,8 @@ def main():
         part = [json.loads(x) for x in (OUT / f"{name}.jsonl").read_text(encoding="utf-8").splitlines()]
         print(name, len(part), "handoff:", sum(r["label"]["handoff"] for r in part),
               dict(sorted(Counter(r["label"]["queue"] for r in part).items())))
+    accounts = json.loads((ROOT / "data/accounts.json").read_text(encoding="utf-8"))
+    print("articles", len(list((ROOT / "data/kb").glob("*.md"))), "accounts", len(accounts["accounts"]))
     print("test set hash verified")
 
 
