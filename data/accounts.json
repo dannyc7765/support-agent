@@ -1,0 +1,39 @@
+{
+  "notice": "SYNTHETIC DATA. Every company, person, email address and invoice here is invented.",
+  "accounts": [
+    {"id":"ACC-1001","company":"Fernhill Dental","owner_name":"Priya Raman","owner_email":"priya@fernhill.example","plan":"Team","billing_cycle":"annual","seats":8,"status":"active","renews_on":"2027-03-14","trial_ends_on":null,"trial_extended":false,"storage_used_gb":5200,"storage_limit_gb":8000,"region":"US"},
+    {"id":"ACC-1002","company":"Oakmoor Architects","owner_name":"Lena Voss","owner_email":"lena@oakmoor.example","plan":"Business","billing_cycle":"annual","seats":25,"status":"active","renews_on":"2027-06-01","trial_ends_on":null,"trial_extended":false,"storage_used_gb":61000,"storage_limit_gb":125000,"region":"EU"},
+    {"id":"ACC-1003","company":"Mateo Ruiz Photography","owner_name":"Mateo Ruiz","owner_email":"mateo@ruizphoto.example","plan":"Starter","billing_cycle":"monthly","seats":1,"status":"active","renews_on":"2026-12-28","trial_ends_on":null,"trial_extended":false,"storage_used_gb":187,"storage_limit_gb":200,"region":"US"},
+    {"id":"ACC-1004","company":"Quillfeather Press","owner_name":"Ada Lindqvist","owner_email":"ada@quillfeather.example","plan":"Team","billing_cycle":"monthly","seats":5,"status":"past_due","renews_on":"2027-01-08","trial_ends_on":null,"trial_extended":false,"storage_used_gb":900,"storage_limit_gb":5000,"region":"EU"},
+    {"id":"ACC-1005","company":"Tansy and Rowe Law","owner_name":"Gideon Rowe","owner_email":"gideon@tansyrowe.example","plan":"Business","billing_cycle":"annual","seats":12,"status":"active","renews_on":"2027-01-20","trial_ends_on":null,"trial_extended":false,"storage_used_gb":8800,"storage_limit_gb":60000,"region":"US"},
+    {"id":"ACC-1006","company":"Halden Robotics","owner_name":"Ines Halden","owner_email":"ines@halden.example","plan":"Trial","billing_cycle":null,"seats":4,"status":"trialing","renews_on":null,"trial_ends_on":"2026-12-20","trial_extended":false,"storage_used_gb":310,"storage_limit_gb":20000,"region":"EU"},
+    {"id":"ACC-1007","company":"Bluefinch Bakery","owner_name":"Tom Okafor","owner_email":"tom@bluefinch.example","plan":"Starter","billing_cycle":"monthly","seats":1,"status":"active","renews_on":"2027-01-03","trial_ends_on":null,"trial_extended":false,"storage_used_gb":200,"storage_limit_gb":200,"region":"US"},
+    {"id":"ACC-1008","company":"Copperline Logistics","owner_name":"Dana Whitlock","owner_email":"dana@copperline.example","plan":"Team","billing_cycle":"annual","seats":40,"status":"active","renews_on":"2027-02-11","trial_ends_on":null,"trial_extended":false,"storage_used_gb":22000,"storage_limit_gb":40000,"region":"US"},
+    {"id":"ACC-1009","company":"Merrow Studio","owner_name":"Kai Merrow","owner_email":"kai@merrow.example","plan":"Trial","billing_cycle":null,"seats":2,"status":"trialing","renews_on":null,"trial_ends_on":"2026-12-30","trial_extended":true,"storage_used_gb":95,"storage_limit_gb":10000,"region":"US"},
+    {"id":"ACC-1010","company":"Northgate Tutors","owner_name":"Samira Haddad","owner_email":"samira@northgate.example","plan":"Team","billing_cycle":"monthly","seats":3,"status":"active","renews_on":"2027-01-09","trial_ends_on":null,"trial_extended":false,"storage_used_gb":420,"storage_limit_gb":3000,"region":"US"},
+    {"id":"ACC-1011","company":"Juniper Hollow Farm","owner_name":"Walt Jensen","owner_email":"walt@juniperhollow.example","plan":"Starter","billing_cycle":"annual","seats":1,"status":"active","renews_on":"2027-09-30","trial_ends_on":null,"trial_extended":false,"storage_used_gb":64,"storage_limit_gb":200,"region":"US"},
+    {"id":"ACC-1012","company":"Velmora Health","owner_name":"Noor Aziz","owner_email":"noor@velmora.example","plan":"Business","billing_cycle":"monthly","seats":18,"status":"active","renews_on":"2027-01-05","trial_ends_on":null,"trial_extended":false,"storage_used_gb":12400,"storage_limit_gb":90000,"region":"US"},
+    {"id":"ACC-1013","company":"Pinecrest Theatre","owner_name":"Elodie Marsh","owner_email":"elodie@pinecrest.example","plan":"Team","billing_cycle":"monthly","seats":6,"status":"cancelled","renews_on":null,"trial_ends_on":null,"trial_extended":false,"storage_used_gb":1500,"storage_limit_gb":6000,"region":"EU","ended_on":"2026-11-30"},
+    {"id":"ACC-1014","company":"Arclight Games","owner_name":"Yuki Tan","owner_email":"yuki@arclight.example","plan":"Business","billing_cycle":"annual","seats":60,"status":"active","renews_on":"2027-04-22","trial_ends_on":null,"trial_extended":false,"storage_used_gb":188000,"storage_limit_gb":300000,"region":"US"},
+    {"id":"ACC-1015","company":"Sable Ridge Outfitters","owner_name":"Cole Barrett","owner_email":"cole@sableridge.example","plan":"Starter","billing_cycle":"monthly","seats":1,"status":"read_only","renews_on":null,"trial_ends_on":null,"trial_extended":false,"storage_used_gb":77,"storage_limit_gb":200,"region":"US"},
+    {"id":"ACC-1016","company":"Ottoline Cafe Group","owner_name":"Bea Ottoline","owner_email":"bea@ottoline.example","plan":"Team","billing_cycle":"annual","seats":11,"status":"active","renews_on":"2027-08-08","trial_ends_on":null,"trial_extended":false,"storage_used_gb":3100,"storage_limit_gb":11000,"region":"EU"}
+  ],
+  "invoices": [
+    {"number":"INV-5001","account_id":"ACC-1001","issued_on":"2026-03-14","amount_usd":734.40,"status":"paid"},
+    {"number":"INV-5002","account_id":"ACC-1002","issued_on":"2026-06-01","amount_usd":4080.00,"status":"paid"},
+    {"number":"INV-5003","account_id":"ACC-1003","issued_on":"2026-10-28","amount_usd":12.00,"status":"paid"},
+    {"number":"INV-5004","account_id":"ACC-1003","issued_on":"2026-11-28","amount_usd":12.00,"status":"paid"},
+    {"number":"INV-5005","account_id":"ACC-1004","issued_on":"2026-11-08","amount_usd":45.00,"status":"paid"},
+    {"number":"INV-5006","account_id":"ACC-1004","issued_on":"2026-12-08","amount_usd":45.00,"status":"failed"},
+    {"number":"INV-5007","account_id":"ACC-1005","issued_on":"2026-01-20","amount_usd":1958.40,"status":"paid"},
+    {"number":"INV-5008","account_id":"ACC-1007","issued_on":"2026-12-03","amount_usd":12.00,"status":"paid"},
+    {"number":"INV-5009","account_id":"ACC-1008","issued_on":"2026-02-11","amount_usd":3672.00,"status":"paid"},
+    {"number":"INV-5010","account_id":"ACC-1010","issued_on":"2026-12-09","amount_usd":27.00,"status":"paid"},
+    {"number":"INV-5011","account_id":"ACC-1011","issued_on":"2026-09-30","amount_usd":122.40,"status":"paid"},
+    {"number":"INV-5012","account_id":"ACC-1012","issued_on":"2026-12-05","amount_usd":288.00,"status":"paid"},
+    {"number":"INV-5013","account_id":"ACC-1013","issued_on":"2026-10-31","amount_usd":54.00,"status":"paid"},
+    {"number":"INV-5014","account_id":"ACC-1014","issued_on":"2026-04-22","amount_usd":9792.00,"status":"paid"},
+    {"number":"INV-5015","account_id":"ACC-1015","issued_on":"2026-11-19","amount_usd":12.00,"status":"failed"},
+    {"number":"INV-5016","account_id":"ACC-1016","issued_on":"2026-08-08","amount_usd":1009.80,"status":"paid"}
+  ]
+}
