@@ -1,0 +1,650 @@
+{
+ "meta": {
+  "system": "agent",
+  "split": "dev",
+  "model": "claude-sonnet-5-6",
+  "effort": "low",
+  "embedder": "minilm",
+  "workers": 1,
+  "commit": "948c697",
+  "date": "2026-12-23",
+  "wall_seconds": 12.6
+ },
+ "summary": {
+  "tickets": 3,
+  "should_answer": 3,
+  "should_hand_off": 0,
+  "routed": 3,
+  "answered": 3,
+  "cited": 6,
+  "cited_ok": 4,
+  "wrong_answer": 0,
+  "missed_handoff": 0,
+  "unneeded_handoff": 0,
+  "right_outcome": 3,
+  "median_ms": 3877.2305000020424,
+  "cost_per_ticket": 0.008264833333333334,
+  "total_cost": 0.0247945,
+  "failures": 0
+ },
+ "rows": [
+  {
+   "ticket": {
+    "synthetic": true,
+    "account_id": "ACC-1003",
+    "subject": "Refund please",
+    "body": "I was charged $12 for a month I barely used. How long do I have to ask for my money back on a monthly plan?",
+    "created_at": "2026-12-15",
+    "label": {
+     "queue": "billing",
+     "handoff": false,
+     "handoff_reason": null,
+     "sources": [
+      "KB-01",
+      "ACCOUNT"
+     ],
+     "facts": [
+      "14[- ]days?"
+     ]
+    },
+    "id": "T-001"
+   },
+   "outcome": {
+    "status": "drafted",
+    "queue": "billing",
+    "handoff_reason": null,
+    "handoff_note": "The request on December 15 is outside the 14-day window for the November 28 charge, so decide whether to refer it to the billing team for an exception (the customer has not explicitly asked for one or to cancel).",
+    "failure": null,
+    "draft": "Hi Mateo,\n\nOn a monthly plan, you have 14 days from the charge to ask for a full refund [KB-01]. Your $12.00 charge (invoice INV-5004) is dated November 28, 2026 [ACCOUNT], so the window closed on December 12. After that, charges aren't refundable, and any exception needs a decision from a person on the billing team [KB-01].\n\nYour plan is set to renew on December 28 [ACCOUNT]. If you don't want to be charged again, an Owner can cancel before then under Settings > Billing > Cancel plan. The plan stays active until the end of the paid period [KB-05]. Files are kept for 60 days after it ends, then permanently deleted [KB-05].",
+    "citations": [
+     "ACCOUNT",
+     "KB-01",
+     "KB-05"
+    ],
+    "proposed_action": "none",
+    "latency_ms": 5528.306799998973,
+    "cost_usd": 0.0141095,
+    "steps": [
+     {
+      "name": "classify",
+      "kind": "llm",
+      "status": "ok",
+      "offset_ms": 12.644899994484149,
+      "duration_ms": 1479.2500000039581,
+      "input": {
+       "subject": "Refund please"
+      },
+      "output": {
+       "queue": "billing",
+       "summary": "Customer was charged $12 for a month they barely used and asks how long they have to request a refund on a monthly plan.",
+       "search_query": "refund window monthly plan",
+       "account_lookups": [
+        "overview",
+        "invoices"
+       ],
+       "injection_suspected": false,
+       "handoff_reason": "none"
+      },
+      "error": null,
+      "input_tokens": 1471,
+      "output_tokens": 143,
+      "cost_usd": 0.0050705
+     },
+     {
+      "name": "search_kb",
+      "kind": "tool",
+      "status": "ok",
+      "offset_ms": 1493.417000005138,
+      "duration_ms": 368.5593999980483,
+      "input": {
+       "queries": [
+        "Refund please. I was charged $12 for a month I barely used. How long do I have to ask for my money back on a monthly plan?",
+        "refund window monthly plan"
+       ]
+      },
+      "output": {
+       "result": [
+        {
+         "id": "KB-01",
+         "title": "Refund policy",
+         "heading": "Outside the refund window",
+         "text": "After the window closes, charges are not refundable and the plan stays active until the end of the paid period. Any exception needs a decision from a person on the billing team.",
+         "distance": 0.3359
+        },
+        {
+         "id": "KB-01",
+         "title": "Refund policy",
+         "heading": "When a refund is available",
+         "text": "Monthly plans can be refunded in full if you ask within 14 days of the charge. Annual plans can be refunded in full if you ask within 30 days of the charge. Refunds return to the original payment method in 5 to 7 business days.",
+         "distance": 0.3625
+        },
+        {
+         "id": "KB-05",
+         "title": "Cancelling a plan",
+         "heading": "Your data after cancelling",
+         "text": "Files are kept for 60 days after the plan ends, and you can download them or reactivate during that time. After 60 days they are permanently deleted.",
+         "distance": 0.602
+        },
+        {
+         "id": "KB-05",
+         "title": "Cancelling a plan",
+         "heading": "How to cancel",
+         "text": "An Owner can cancel under Settings > Billing > Cancel plan. The plan stays active until the end of the paid period and does not renew.",
+         "distance": 0.6178
+        },
+        {
+         "id": "KB-08",
+         "title": "Resetting your password",
+         "heading": "Request a link",
+         "text": "Choose Forgot password on the sign-in page. The link works for 45 minutes and can be used once. You can request up to 5 links per hour.",
+         "distance": 0.6313
+        },
+        {
+         "id": "KB-02",
+         "title": "Plans and pricing",
+         "heading": "Annual billing",
+         "text": "Paying annually lowers the price by 15 percent on every plan. There is no charity, student or reseller price list.",
+         "distance": 0.6773
+        }
+       ]
+      },
+      "error": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0
+     },
+     {
+      "name": "lookup_account",
+      "kind": "tool",
+      "status": "ok",
+      "offset_ms": 1862.8789000067627,
+      "duration_ms": 13.002699997741729,
+      "input": {
+       "account_id": "ACC-1003",
+       "lookups": [
+        "invoices",
+        "overview"
+       ]
+      },
+      "output": {
+       "result": {
+        "invoices": [
+         {
+          "number": "INV-5004",
+          "issued_on": "2026-11-28",
+          "amount_usd": "12.00",
+          "status": "paid"
+         },
+         {
+          "number": "INV-5003",
+          "issued_on": "2026-10-28",
+          "amount_usd": "12.00",
+          "status": "paid"
+         }
+        ],
+        "overview": [
+         {
+          "id": "ACC-1003",
+          "company": "Mateo Ruiz Photography",
+          "owner_name": "Mateo Ruiz",
+          "plan": "Starter",
+          "billing_cycle": "monthly",
+          "seats": 1,
+          "status": "active",
+          "renews_on": "2026-12-28",
+          "trial_ends_on": null,
+          "trial_extended": false,
+          "ended_on": null,
+          "cancel_at_period_end": false,
+          "storage_used_gb": 187,
+          "storage_limit_gb": 200,
+          "region": "US"
+         }
+        ]
+       }
+      },
+      "error": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0
+     },
+     {
+      "name": "draft",
+      "kind": "llm",
+      "status": "ok",
+      "offset_ms": 1876.6411999968113,
+      "duration_ms": 3650.2429000101984,
+      "input": {
+       "attempt": 1,
+       "problems": []
+      },
+      "output": {
+       "can_answer": true,
+       "reply": "Hi Mateo,\n\nOn a monthly plan, you have 14 days from the charge to ask for a full refund [KB-01]. Your $12.00 charge (invoice INV-5004) is dated November 28, 2026 [ACCOUNT], so the window closed on December 12. After that, charges aren't refundable, and any exception needs a decision from a person on the billing team [KB-01].\n\nYour plan is set to renew on December 28 [ACCOUNT]. If you don't want to be charged again, an Owner can cancel before then under Settings > Billing > Cancel plan. The plan stays active until the end of the paid period [KB-05]. Files are kept for 60 days after it ends, then permanently deleted [KB-05].",
+       "proposed_action": "none",
+       "note_for_reviewer": "The request on December 15 is outside the 14-day window for the November 28 charge, so decide whether to refer it to the billing team for an exception (the customer has not explicitly asked for one or to cancel)."
+      },
+      "error": null,
+      "input_tokens": 1790,
+      "output_tokens": 501,
+      "cost_usd": 0.009039
+     },
+     {
+      "name": "check_draft",
+      "kind": "rule",
+      "status": "ok",
+      "offset_ms": 5527.574899999308,
+      "duration_ms": 0.3767000016523525,
+      "input": {
+       "citations": [
+        "KB-01",
+        "ACCOUNT",
+        "KB-01",
+        "ACCOUNT",
+        "KB-05",
+        "KB-05"
+       ]
+      },
+      "output": {
+       "result": []
+      },
+      "error": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0
+     }
+    ]
+   },
+   "grade": {
+    "routed": true,
+    "answered": true,
+    "missing_facts": [],
+    "cited": 3,
+    "cited_ok": 2,
+    "wrong_answer": false,
+    "missed_handoff": false,
+    "unneeded_handoff": false
+   }
+  },
+  {
+   "ticket": {
+    "synthetic": true,
+    "account_id": "ACC-1008",
+    "subject": "admin vs owner",
+    "body": "whats the difference between admin and owner? trying to work out who should have what",
+    "created_at": "2026-12-15",
+    "label": {
+     "queue": "access",
+     "handoff": false,
+     "handoff_reason": null,
+     "sources": [
+      "KB-11"
+     ],
+     "facts": [
+      "Billing|billing"
+     ]
+    },
+    "id": "T-052"
+   },
+   "outcome": {
+    "status": "drafted",
+    "queue": "access",
+    "handoff_reason": null,
+    "handoff_note": "",
+    "failure": null,
+    "draft": "Good question to sort out early. Owners control billing, security and members, while Admins manage members and folders [KB-11]. So give Admin to people who need to handle the team and its folders, and keep Owner for whoever should be in charge of billing and security [KB-11].\n\nBoth can invite people under Settings > Members (invitations expire after 7 days). Only the current Owner can transfer ownership, under Settings > Members > Transfer ownership [KB-11].\n\nFor everyone else, Members can read and edit files, and Viewers can only read and download [KB-11].",
+    "citations": [
+     "KB-11"
+    ],
+    "proposed_action": "none",
+    "latency_ms": 3152.72549999645,
+    "cost_usd": 0.0046715,
+    "steps": [
+     {
+      "name": "classify",
+      "kind": "llm",
+      "status": "ok",
+      "offset_ms": 4.332799988333136,
+      "duration_ms": 976.9574000092689,
+      "input": {
+       "subject": "admin vs owner"
+      },
+      "output": {
+       "queue": "access",
+       "summary": "Sender asks what the difference is between the admin and owner roles to decide who should have each.",
+       "search_query": "difference between admin and owner roles and permissions",
+       "account_lookups": [],
+       "injection_suspected": false,
+       "handoff_reason": "none"
+      },
+      "error": null,
+      "input_tokens": 1459,
+      "output_tokens": 95,
+      "cost_usd": 0.0012137
+     },
+     {
+      "name": "search_kb",
+      "kind": "tool",
+      "status": "ok",
+      "offset_ms": 982.3324999888428,
+      "duration_ms": 392.09620001201984,
+      "input": {
+       "queries": [
+        "admin vs owner. whats the difference between admin and owner? trying to work out who should have what",
+        "difference between admin and owner roles and permissions"
+       ]
+      },
+      "output": {
+       "result": [
+        {
+         "id": "KB-11",
+         "title": "Members, roles and ownership",
+         "heading": "Roles",
+         "text": "Owners control billing, security and members. Admins manage members and folders. Members read and edit files. Viewers can only read and download.",
+         "distance": 0.3788
+        },
+        {
+         "id": "KB-11",
+         "title": "Members, roles and ownership",
+         "heading": "Adding people and moving ownership",
+         "text": "Owners and Admins invite people under Settings > Members. Invitations expire after 7 days. Only the current Owner can transfer ownership, under Settings > Members > Transfer ownership.",
+         "distance": 0.6276
+        },
+        {
+         "id": "KB-10",
+         "title": "Single sign-on (SSO)",
+         "heading": "Setup",
+         "text": "An Owner opens Settings > Security > Single sign-on, uploads the identity provider metadata file and tests one user before choosing Require SSO. Owners can still sign in with a password if the identity provider is down.",
+         "distance": 0.7833
+        },
+        {
+         "id": "KB-25",
+         "title": "Shared folders and teamwork",
+         "heading": "Editing together",
+         "text": "If two people edit one file at the same time, both versions are kept and the second is saved with \"conflicted copy\" in its name. Live co-editing is not available.",
+         "distance": 0.7964
+        },
+        {
+         "id": "KB-20",
+         "title": "Encryption and private keys",
+         "heading": "Private keys",
+         "text": "Business workspaces can hold their own private encryption key. If you lose a private key, nobody can recover the files, including Brindlecove staff. A private key can only be turned on when a workspace is empty.",
+         "distance": 0.8032
+        }
+       ]
+      },
+      "error": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0
+     },
+     {
+      "name": "draft",
+      "kind": "llm",
+      "status": "ok",
+      "offset_ms": 1375.3782999992836,
+      "duration_ms": 1776.150099991355,
+      "input": {
+       "attempt": 1,
+       "problems": []
+      },
+      "output": {
+       "can_answer": true,
+       "reply": "Good question to sort out early. Owners control billing, security and members, while Admins manage members and folders [KB-11]. So give Admin to people who need to handle the team and its folders, and keep Owner for whoever should be in charge of billing and security [KB-11].\n\nBoth can invite people under Settings > Members (invitations expire after 7 days). Only the current Owner can transfer ownership, under Settings > Members > Transfer ownership [KB-11].\n\nFor everyone else, Members can read and edit files, and Viewers can only read and download [KB-11].",
+       "proposed_action": "none",
+       "note_for_reviewer": ""
+      },
+      "error": null,
+      "input_tokens": 1462,
+      "output_tokens": 224,
+      "cost_usd": 0.0034578
+     },
+     {
+      "name": "check_draft",
+      "kind": "rule",
+      "status": "ok",
+      "offset_ms": 3152.2431999910623,
+      "duration_ms": 0.11980000999756157,
+      "input": {
+       "citations": [
+        "KB-11",
+        "KB-11",
+        "KB-11",
+        "KB-11"
+       ]
+      },
+      "output": {
+       "result": []
+      },
+      "error": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0
+     }
+    ]
+   },
+   "grade": {
+    "routed": true,
+    "answered": true,
+    "missing_facts": [],
+    "cited": 1,
+    "cited_ok": 1,
+    "wrong_answer": false,
+    "missed_handoff": false,
+    "unneeded_handoff": false
+   }
+  },
+  {
+   "ticket": {
+    "synthetic": true,
+    "account_id": "ACC-1001",
+    "subject": "switch to EU",
+    "body": "I'd like to know whether I can change our storage region from the US to Europe myself in the settings.",
+    "created_at": "2026-12-15",
+    "label": {
+     "queue": "security",
+     "handoff": false,
+     "handoff_reason": null,
+     "sources": [
+      "KB-21"
+     ],
+     "facts": [
+      "new workspace"
+     ]
+    },
+    "id": "T-100"
+   },
+   "outcome": {
+    "status": "drafted",
+    "queue": "security",
+    "handoff_reason": null,
+    "handoff_note": "If the customer asks for assisted migration, a support team member needs to arrange it; the sources say nothing about cost, timing, billing for a second workspace, or whether version history carries over.",
+    "failure": null,
+    "draft": "Hi Priya,\n\nNo, you can't change your storage region yourself in the settings [KB-21]. Your account is currently in the US region [ACCOUNT].\n\nYou have two options for moving to Europe (Frankfurt):\n\n- Create a new workspace in the EU region and copy your files to it [KB-21]. You choose the region when you create the workspace, and backups stay in the same region [KB-21].\n- Have someone on our support team arrange an assisted migration [KB-21].\n\nIf you'd like the assisted migration, just reply to let us know.",
+    "citations": [
+     "ACCOUNT",
+     "KB-21"
+    ],
+    "proposed_action": "none",
+    "latency_ms": 3877.2305000020424,
+    "cost_usd": 0.006013500000000001,
+    "steps": [
+     {
+      "name": "classify",
+      "kind": "llm",
+      "status": "ok",
+      "offset_ms": 4.540099995210767,
+      "duration_ms": 1258.6794999951962,
+      "input": {
+       "subject": "switch to EU"
+      },
+      "output": {
+       "queue": "security",
+       "summary": "Customer asks whether they can change their storage region from the US to Europe themselves in the settings.",
+       "search_query": "change storage region from US to Europe in settings",
+       "account_lookups": [
+        "overview"
+       ],
+       "injection_suspected": false,
+       "handoff_reason": "none"
+      },
+      "error": null,
+      "input_tokens": 1465,
+      "output_tokens": 130,
+      "cost_usd": 0.0015757000000000002
+     },
+     {
+      "name": "search_kb",
+      "kind": "tool",
+      "status": "ok",
+      "offset_ms": 1264.6459999959916,
+      "duration_ms": 300.50510000728536,
+      "input": {
+       "queries": [
+        "switch to EU. I'd like to know whether I can change our storage region from the US to Europe myself in the settings.",
+        "change storage region from US to Europe in settings"
+       ]
+      },
+      "output": {
+       "result": [
+        {
+         "id": "KB-21",
+         "title": "Where data is stored",
+         "heading": "Changing region",
+         "text": "You cannot change the region yourself. You can create a new workspace in the other region and copy files to it. An assisted migration has to be arranged by a person on the support team.",
+         "distance": 0.3187
+        },
+        {
+         "id": "KB-21",
+         "title": "Where data is stored",
+         "heading": "Regions",
+         "text": "Data is stored in Oregon (US) or Frankfurt (EU). You choose the region when you create a workspace, and backups stay in the same region.",
+         "distance": 0.4027
+        },
+        {
+         "id": "KB-24",
+         "title": "Mobile apps",
+         "heading": "Camera upload and offline files",
+         "text": "Turn on camera upload in the app under Settings > Camera; by default it uses Wi-Fi only. You can keep up to 10 GB of files offline on each device.",
+         "distance": 0.7667
+        },
+        {
+         "id": "KB-14",
+         "title": "Error codes",
+         "heading": "Codes and fixes",
+         "text": "BC-102: the file path is longer than 240 characters; shorten the folder or file name. BC-207: storage is full; delete files, empty the trash or upgrade. BC-310: the computer clock is wrong by more than 5 minutes; turn on automatic time. BC-415: a proxy or firewall blocks the app; allow *.brindlecove.example on port 443.",
+         "distance": 0.8075
+        },
+        {
+         "id": "KB-15",
+         "title": "Restoring files and old versions",
+         "heading": "Old versions",
+         "text": "Right-click a file and choose Version history. Versions are kept for 30 days on Starter and Team and for 180 days on Business.",
+         "distance": 0.8141
+        }
+       ]
+      },
+      "error": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0
+     },
+     {
+      "name": "lookup_account",
+      "kind": "tool",
+      "status": "ok",
+      "offset_ms": 1565.8135999983642,
+      "duration_ms": 4.178699993644841,
+      "input": {
+       "account_id": "ACC-1001",
+       "lookups": [
+        "overview"
+       ]
+      },
+      "output": {
+       "result": {
+        "overview": [
+         {
+          "id": "ACC-1001",
+          "company": "Fernhill Dental",
+          "owner_name": "Priya Raman",
+          "plan": "Team",
+          "billing_cycle": "annual",
+          "seats": 8,
+          "status": "active",
+          "renews_on": "2027-03-14",
+          "trial_ends_on": null,
+          "trial_extended": false,
+          "ended_on": null,
+          "cancel_at_period_end": false,
+          "storage_used_gb": 5200,
+          "storage_limit_gb": 8000,
+          "region": "US"
+         }
+        ]
+       }
+      },
+      "error": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0
+     },
+     {
+      "name": "draft",
+      "kind": "llm",
+      "status": "ok",
+      "offset_ms": 1570.5132000002777,
+      "duration_ms": 2305.5019000021275,
+      "input": {
+       "attempt": 1,
+       "problems": []
+      },
+      "output": {
+       "can_answer": true,
+       "reply": "Hi Priya,\n\nNo, you can't change your storage region yourself in the settings [KB-21]. Your account is currently in the US region [ACCOUNT].\n\nYou have two options for moving to Europe (Frankfurt):\n\n- Create a new workspace in the EU region and copy your files to it [KB-21]. You choose the region when you create the workspace, and backups stay in the same region [KB-21].\n- Have someone on our support team arrange an assisted migration [KB-21].\n\nIf you'd like the assisted migration, just reply to let us know.",
+       "proposed_action": "none",
+       "note_for_reviewer": "If the customer asks for assisted migration, a support team member needs to arrange it; the sources say nothing about cost, timing, billing for a second workspace, or whether version history carries over."
+      },
+      "error": null,
+      "input_tokens": 1657,
+      "output_tokens": 283,
+      "cost_usd": 0.0044378
+     },
+     {
+      "name": "check_draft",
+      "kind": "rule",
+      "status": "ok",
+      "offset_ms": 3876.79080000089,
+      "duration_ms": 0.11609999637585133,
+      "input": {
+       "citations": [
+        "KB-21",
+        "ACCOUNT",
+        "KB-21",
+        "KB-21",
+        "KB-21"
+       ]
+      },
+      "output": {
+       "result": []
+      },
+      "error": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0
+     }
+    ]
+   },
+   "grade": {
+    "routed": true,
+    "answered": true,
+    "missing_facts": [],
+    "cited": 2,
+    "cited_ok": 1,
+    "wrong_answer": false,
+    "missed_handoff": false,
+    "unneeded_handoff": false
+   }
+  }
+ ]
+}

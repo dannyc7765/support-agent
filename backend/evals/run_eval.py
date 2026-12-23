@@ -59,6 +59,7 @@ def main() -> None:
     p.add_argument("--system", choices=["agent", "baseline"], required=True)
     p.add_argument("--split", choices=["dev", "test"], required=True)
     p.add_argument("--limit", type=int, help="dev only: an even sample of this many tickets")
+    p.add_argument("--offset", type=int, default=0, help="with --limit: shift the sample to get other tickets")
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--tag", default="", help="suffix for the result file name")
     p.add_argument("--final", action="store_true", help="required for the test split")
@@ -66,7 +67,7 @@ def main() -> None:
     settings = get_settings()
     out = RESULTS / f"{a.system}-{a.split}{'-' + a.tag if a.tag else ''}.json"
     if a.split == "test":
-        if not a.final or a.limit or a.tag:
+        if not a.final or a.limit or a.offset or a.tag:
             sys.exit("The test split runs once, in full: use --final without --limit or --tag.")
         if out.exists():
             sys.exit(f"{out.name} exists. The test split has already been run for this system.")
@@ -74,7 +75,7 @@ def main() -> None:
             sys.exit("Refusing to spend the single test run on the fake model.")
     tickets = load_split(settings, a.split)
     if a.limit:
-        tickets = [tickets[i * len(tickets) // a.limit] for i in range(a.limit)]
+        tickets = [tickets[(i * len(tickets) // a.limit + a.offset) % len(tickets)] for i in range(a.limit)]
 
     if a.system == "agent":
         settings = eval_database(settings)
@@ -119,7 +120,8 @@ def main() -> None:
     rows.sort(key=lambda r: r["ticket"]["id"])
     RESULTS.mkdir(exist_ok=True)
     meta = {"system": a.system, "split": a.split, "model": model, "effort": effort, "embedder": settings.embedder,
-            "workers": a.workers, "commit": git_state(), "date": time.strftime("%Y-%m-%d"),
+            "workers": a.workers, "limit": a.limit, "offset": a.offset, "commit": git_state(),
+            "date": time.strftime("%Y-%m-%d"),
             "wall_seconds": round(time.time() - t0, 1)}
     out.write_text(json.dumps({"meta": meta, "summary": summarize(rows), "rows": rows}, ensure_ascii=False, indent=1)
                    + "\n", encoding="utf-8", newline="\n")

@@ -74,7 +74,7 @@ def test_test_split_runs_only_once(monkeypatch, tmp_path):
 
 
 def test_report_names_every_baseline_win(monkeypatch, tmp_path):
-    ticket = {"label": LABEL}
+    ticket = {"id": "T-1", "label": LABEL}
     for name, out in (("agent", outcome(queue="access", latency_ms=3000)), ("baseline", outcome(cost_usd=0.0))):
         (tmp_path / f"{name}-test.json").write_text(json.dumps({
             "meta": {"model": "m", "effort": "low", "date": "d", "workers": 1},

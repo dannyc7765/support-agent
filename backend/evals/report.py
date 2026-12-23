@@ -53,12 +53,14 @@ METRICS = [
 
 def section(split: str) -> str:
     agent, base = load("agent", split), load("baseline", split)
-    title = {"test": "Held-out test set", "dev": "Development set (used for tuning)"}[split]
+    title = {"test": "Held-out test set", "dev": "Development sample (seen while tuning)"}[split]
     if not agent or not base:
         return f"### {title}\n\nNot run yet.\n"
-    a, b, m = agent["summary"], base["summary"], agent["meta"]
+    ids = {r["ticket"]["id"] for r in agent["rows"]}  # a sample of the development set is compared like for like
+    a, b, m = agent["summary"], summarize([r for r in base["rows"] if r["ticket"]["id"] in ids]), agent["meta"]
     lines = [f"### {title}", "", f"Agent model: `{m['model']}`, effort `{m['effort']}`, run on {m['date']}, "
-             f"{m['workers']} tickets at a time.", "", "| Measure | Agent | Keyword baseline |", "|---|---|---|"]
+             f"{a['tickets']} tickets, {m['workers']} at a time.", "",
+             "| Measure | Agent | Keyword baseline |", "|---|---|---|"]
     wins, ties = [], []
     for name, text, value, higher in METRICS:
         lines.append(f"| {name} | {text(a)} | {text(b)} |")
